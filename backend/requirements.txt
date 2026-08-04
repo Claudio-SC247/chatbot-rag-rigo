@@ -1,0 +1,8 @@
+# RIGO funciona íntegramente en la computadora local. No incluye SDKs ni APIs cloud.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+# Chroma 1.x distribuye wheels Windows compatibles con Python 3.13; 0.x intenta compilar hnswlib.
+chromadb>=1.0,<2.0
+langchain-chroma>=0.2,<2.0
+langchain-ollama>=0.2,<2.0
+langchain-text-splitters>=0.3,<2.0
