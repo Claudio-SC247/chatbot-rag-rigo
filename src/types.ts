@@ -39,6 +39,7 @@ export interface BookDoc {
   returnTime?: string;
   /** Cantidad de ejemplares, formato institucional (ej. "01") */
   quantity?: string;
+  pdfUrl?: string;
 }
 
 export interface SearchFilters {

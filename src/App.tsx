@@ -24,6 +24,7 @@ import { MessageFeedback } from './components/MessageFeedback';
 import { InventoryCatalog } from './components/InventoryCatalog';
 
 const API_BASE_URL = (import.meta.env.VITE_RIGO_API_URL || '/api').replace(/\/$/, '');
+const DEFAULT_PDF_URL = '/RIGO_Sistema_de_Asistencia_Virtual_de_Biblioteca.pdf';
 
 interface RigoApiSource {
   id: string;
@@ -113,6 +114,16 @@ export default function App() {
   // Feature 2: QR Code Modal State
   const [selectedQRBook, setSelectedQRBook] = useState<BookDoc | null>(null);
   const [isQRModalOpen, setIsQRModalOpen] = useState<boolean>(false);
+
+  const [selectedPdfUrl, setSelectedPdfUrl] = useState<string | null>(null);
+
+const openPdfViewer = (url: string) => {
+  setSelectedPdfUrl(url);
+};
+
+const closePdfViewer = () => {
+  setSelectedPdfUrl(null);
+};
 
   // Feature 3: Interactive 2D Library Map State
   const [highlightPasillo, setHighlightPasillo] = useState<number | null>(2);
@@ -521,7 +532,21 @@ export default function App() {
                                 <p className="text-[11px] text-slate-700 dark:text-slate-300 line-clamp-2 italic bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-800/80">
                                   "{src.rigoSummary}"
                                 </p>
-                                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 group-hover:underline">Ver ficha y ubicación 2D →</span>
+                              <div className="mt-2 flex items-center justify-between gap-3">
+                                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 group-hover:underline">
+                                  Ver ficha y ubicación 2D →
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openPdfViewer(src.pdfUrl ?? DEFAULT_PDF_URL);
+                                  }}
+                                  className="text-[10px] font-bold text-cyan-400 hover:text-cyan-300 transition-colors group-hover:underline"
+                                >
+                                  📄 Visualizar PDF
+                                </button>
+                              </div>
                               </div>
                             ))}
                           </div>
@@ -643,7 +668,31 @@ export default function App() {
           />
         );
       })()}
+      {selectedPdfUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+          <div className="relative w-full max-w-5xl h-[85vh] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Visualizador PDF</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Ver documento sin salir de la aplicación</p>
+              </div>
+              <button
+                type="button"
+                onClick={closePdfViewer}
+                className="text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              >
+                Cerrar
+              </button>
+            </div>
 
+            <iframe
+              src={selectedPdfUrl}
+              title="Visor PDF RIGO"
+              className="w-full h-full border-0"
+            />
+          </div>
+        </div>
+      )}
       {/* ========================================================================= */}
       {/* FLOATING OVERLAY MODAL: ADMIN ACCESS LOGIN MODAL */}
       {/* ========================================================================= */}
