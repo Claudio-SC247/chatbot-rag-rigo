@@ -10,6 +10,7 @@ import {
   ChevronRight, AlertCircle, Play, Lock, User, KeyRound, Send, BookOpen,
   Sparkles, LogIn, LogOut, Laptop, Smartphone, Compass
 } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 import { BookDoc, BookCategory, SearchFilters, ChatMessage } from './types';
 import { INITIAL_BOOKS } from './data/mockBooks';
@@ -1287,7 +1288,7 @@ const closePdfViewer = () => {
                   )}
                   {selectedChunkId === 2801 && (
                     <p>
-                      "...Análisis biográfico y visual de los frescos de Giotto en Asís, con énfasis en forma, color y narrativa pictórica. Código de catálogo: BIOG. 01 — sección Biografías de Artistas..."
+                      "...Análisis biográfico y visual de los frescos de Giotto en Asís, con énfasis en forma, color y narrativa pictórica. Código de catálogo: BIOG. 01 — sección Biograf��as de Artistas..."
                     </p>
                   )}
                   {selectedChunkId === 412 && (
@@ -1531,6 +1532,7 @@ const closePdfViewer = () => {
         </div>
       )}
 
+      <SpeedInsights />
     </div>
   );
 }
