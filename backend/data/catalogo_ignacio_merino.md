@@ -1,21 +1,21 @@
 ---
-id: DOC-1042
-title: Monografía Merino - Vol. I: Obra impresionista y óleos
-author: Dr. Ignacio Merino / UNA Piura
-category: Pintura Piurana
-year: 1984
-pasillo: 2
-estante: Estante B
-section: Arte Regional Piurano
-tag_code: P2-EB
-page: 45
+id: 750.01
+title: Tratado de la Pintura y del Paisaje
+author: Leonardo Da Vinci
+category: Talleres y Plástica
+year: 1978
+pasillo: 1
+estante: Estante 2
+section: Talleres y Plástica — Pintura
+tag_code: P1-E2
+page: 12
 status: available
 ---
 
-# Monografía Merino - Vol. I: Obra impresionista y óleos
+# Tratado de la Pintura y del Paisaje
 
-Este registro es un fixture de catálogo para la demostración local de RIGO. Reúne una monografía de consulta sobre el pintor Ignacio Merino y material de análisis de sus óleos.
+Este registro pertenece al catálogo físico de Talleres y Plástica (código 750.01) de la Universidad Nacional de Arte "Ignacio Merino" - Piura.
 
-El capítulo 4 revisa lienzos restaurados y bocetos atribuidos a Ignacio Merino, con notas sobre composición, uso de luz y circulación de su obra entre París y Piura. El texto está orientado a consultas de historia del arte y pintura peruana del siglo XIX.
+El volumen reúne observaciones sobre composición, perspectiva y técnicas del paisaje, y sirve como referencia de consulta para los talleres de pintura.
 
-El ejemplar está disponible en Pasillo 2, Estante B, sección Arte Regional Piurano, código P2-EB. La página de referencia inicial es la 45. Para localizar obras, estudios o información de Ignacio Merino, este documento debe citarse como fuente principal del catálogo de prueba.
+El ejemplar está disponible en Pasillo 1, Estante 2. Para localizar tratados de pintura, paisaje o técnicas de taller, cite este documento con el código 750.01.

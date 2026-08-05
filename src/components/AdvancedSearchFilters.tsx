@@ -18,6 +18,9 @@ interface AdvancedSearchFiltersProps {
 
 const CATEGORIES: BookCategory[] = [
   'Todas',
+  'Talleres y Plástica',
+  'Biografías',
+  'Tesis',
   'Pintura Piurana',
   'Artesanías y Folclore',
   'Escultura',

@@ -218,11 +218,11 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-950 text-slate-100">
+        <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
           
           {/* Error Banner */}
           {fileError && (
-            <div className="bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs p-3.5 rounded-xl flex items-center justify-between gap-3 animate-fadeIn">
+            <div className="bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs p-3.5 rounded-xl flex items-center justify-between gap-3 animate-fadeIn">
               <div className="flex items-center gap-2">
                 <AlertCircle size={18} className="text-rose-400 shrink-0" />
                 <span>{fileError}</span>
@@ -260,17 +260,17 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                 className={`rounded-2xl p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center border-2 border-dashed relative group overflow-hidden ${
                   isDragging 
                     ? 'border-emerald-500 bg-emerald-950/30 shadow-[0_0_25px_rgba(16,185,129,0.15)] scale-[1.01]' 
-                    : 'bg-[#0b1329] border-slate-700 hover:border-emerald-500/70 hover:bg-slate-900/80 shadow-inner'
+                    : 'bg-white dark:bg-[#0b1329] border-slate-300 dark:border-slate-700 hover:border-emerald-500/70 hover:bg-emerald-50/40 dark:hover:bg-slate-900/80 shadow-inner'
                 }`}
               >
                 {/* Visual Glow Effect */}
                 <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
-                <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 mb-4 group-hover:scale-110 group-hover:border-emerald-500/50 group-hover:text-emerald-300 transition-all shadow-md">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 group-hover:scale-110 group-hover:border-emerald-500/50 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-all shadow-md">
                   <UploadCloud size={32} />
                 </div>
 
-                <h3 className="text-sm font-bold text-slate-100 mb-1 group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
                   Arrastra aquí tu libro / documento escaneado o haz clic para examinar
                 </h3>
                 
@@ -278,24 +278,24 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   Soporta OCR automático para manuscritos, libros antiguos y boletines de arte regional piurano.
                 </p>
 
-                <div className="inline-flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-emerald-500/30 font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-sm">
+                <div className="inline-flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-sm">
                   <FileUp size={16} />
                   <span>Seleccionar PDF o Documento Escaneado</span>
                 </div>
 
                 {/* Formats Pills */}
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-5 text-[10px] font-mono text-slate-400">
-                  <span className="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md text-slate-300 font-bold">.PDF</span>
-                  <span className="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md text-slate-300 font-bold">.PNG</span>
-                  <span className="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md text-slate-300 font-bold">.JPG</span>
-                  <span className="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md text-slate-300 font-bold">.JPEG</span>
-                  <span className="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md text-slate-300 font-bold">.TIFF</span>
+                  <span className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-bold">.PDF</span>
+                  <span className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-bold">.PNG</span>
+                  <span className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-bold">.JPG</span>
+                  <span className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-bold">.JPEG</span>
+                  <span className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-bold">.TIFF</span>
                   <span className="text-slate-500 font-sans ml-1">(Máximo 100 MB)</span>
                 </div>
               </div>
 
               {/* Sample Files Quick Select */}
-              <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2 text-slate-400">
                   <Sparkles size={15} className="text-amber-400 shrink-0" />
                   <span>Archivos de prueba rápidos:</span>
@@ -304,14 +304,14 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleLoadSampleFile('Historia Visual del Arte Regional.pdf', 'Dr. Ignacio Merino / UNA Piura', '14.2 MB')}
-                    className="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 text-[11px] px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer"
+                    className="bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 text-[11px] px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer"
                   >
                     📄 Historia Visual del Arte Regional.pdf
                   </button>
                   <button
                     type="button"
                     onClick={() => handleLoadSampleFile('Catálogo Cerámica Chulucanas.pdf', 'Asoc. Ceramistas Morropón', '8.5 MB')}
-                    className="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 text-[11px] px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer"
+                    className="bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 text-[11px] px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer"
                   >
                     📄 Catálogo Cerámica Chulucanas.pdf
                   </button>
@@ -328,15 +328,15 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
             <div className="space-y-5 animate-fadeIn">
               
               {/* Compact File Info Bar */}
-              <div className="bg-slate-900 rounded-2xl p-4 border border-emerald-500/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-500/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 shadow-sm">
                     <FileCheck size={26} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-100 line-clamp-1">{selectedFile.name}</h4>
-                      <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold border border-emerald-500/30">
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-1">{selectedFile.name}</h4>
+                      <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold border border-emerald-500/30">
                         {selectedFile.typeExt}
                       </span>
                     </div>
@@ -355,7 +355,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   type="button"
                   id="btn-replace-pdf-file"
                   onClick={handleReplaceFile}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
+                  className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
                 >
                   <RefreshCw size={14} className="text-slate-400" />
                   <span>Cambiar / Reemplazar archivo</span>
@@ -363,9 +363,9 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
               </div>
 
               {/* Progress Bar & OCR Pipeline Steps */}
-              <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm space-y-4">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-200 flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                     {isProcessingPipeline ? (
                       <RefreshCw size={14} className="animate-spin text-emerald-400" />
                     ) : (
@@ -382,7 +382,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                 </div>
 
                 {/* Progress bar line */}
-                <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800 shadow-inner">
+                <div className="w-full h-3 bg-slate-100 dark:bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-200 dark:border-slate-800 shadow-inner">
                   <div 
                     className="h-full bg-gradient-to-r from-[#002147] via-emerald-500 to-[#06b6d4] rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(16,185,129,0.4)]" 
                     style={{ width: `${indexingProgress}%` }}
@@ -401,7 +401,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   <div className={`rounded-xl p-3 flex flex-col justify-between h-22 border transition-all ${
                     pipelineStep >= 1 
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
-                      : 'bg-slate-950 border-slate-800 text-slate-500'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500'
                   }`}>
                     <div className="flex items-center justify-between font-bold">
                       <span>1. PDF Splitter</span>
@@ -422,7 +422,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   <div className={`rounded-xl p-3 flex flex-col justify-between h-22 border transition-all ${
                     pipelineStep >= 2 
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
-                      : 'bg-slate-950 border-slate-800 text-slate-500'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500'
                   }`}>
                     <div className="flex items-center justify-between font-bold">
                       <span>2. Tesseract OCR</span>
@@ -443,7 +443,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   <div className={`rounded-xl p-3 flex flex-col justify-between h-22 border transition-all ${
                     pipelineStep >= 3 
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
-                      : 'bg-slate-950 border-slate-800 text-slate-500'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500'
                   }`}>
                     <div className="flex items-center justify-between font-bold">
                       <span>3. Text Chunking</span>
@@ -464,7 +464,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   <div className={`rounded-xl p-3 flex flex-col justify-between h-22 border transition-all ${
                     pipelineStep >= 4 
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
-                      : 'bg-slate-950 border-slate-800 text-slate-500'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500'
                   }`}>
                     <div className="flex items-center justify-between font-bold">
                       <span>4. Embedding</span>
@@ -490,7 +490,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
           {/* ========================================================================= */}
           {/* ASIGNACIÓN DE METADATOS DE BIBLIOTECA (Sección de metadatos) */}
           {/* ========================================================================= */}
-          <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
               <span>Asignación de Metadatos de Biblioteca</span>
               {selectedFile && (
@@ -504,33 +504,33 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
               
               {/* Document Title */}
               <div className="space-y-1.5">
-                <label className="font-semibold text-slate-300 block">Título del Documento</label>
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block">Título del Documento</label>
                 <input 
                   type="text" 
                   id="input-pdf-title"
                   value={pdfTitle} 
                   onChange={(e) => setPdfTitle(e.target.value)}
                   placeholder="Ej: Historia Visual del Arte Regional"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-100 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all placeholder-slate-600"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-slate-100 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all placeholder-slate-400 dark:placeholder-slate-600"
                 />
               </div>
 
               {/* Author / Editorial */}
               <div className="space-y-1.5">
-                <label className="font-semibold text-slate-300 block">Autor / Editorial</label>
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block">Autor / Editorial</label>
                 <input 
                   type="text" 
                   id="input-pdf-author"
                   value={pdfAuthor} 
                   onChange={(e) => setPdfAuthor(e.target.value)}
                   placeholder="Ej: Dr. Ignacio Merino / UNA Piura"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-100 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all placeholder-slate-600"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-slate-100 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all placeholder-slate-400 dark:placeholder-slate-600"
                 />
               </div>
 
               {/* Physical Tag / Location */}
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="font-semibold text-slate-300 block flex items-center gap-1.5">
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block flex items-center gap-1.5">
                   <MapPin size={14} className="text-[#B02A3E]" />
                   <span>Ubicación Física en Biblioteca (Tag Físico)</span>
                 </label>
@@ -540,7 +540,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
                   value={pdfLocation} 
                   onChange={(e) => setPdfLocation(e.target.value)}
                   placeholder="Ej: Pasillo 3, Estante 2 (P3-E2)"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-100 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all placeholder-slate-600"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-slate-100 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all placeholder-slate-400 dark:placeholder-slate-600"
                 />
               </div>
 
@@ -550,7 +550,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="bg-slate-950 px-6 py-4 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0">
+        <div className="bg-slate-50 dark:bg-slate-950 px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0">
           <span className="text-[11px] text-slate-400 font-medium">
             {selectedFile 
               ? 'Estado ChromaDB: Listo para recibir embeddings vectoriales' 
@@ -563,7 +563,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
               type="button"
               id="btn-cancel-pdf-modal"
               onClick={onClose}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-transparent text-xs font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               Cancelar
             </button>
@@ -576,7 +576,7 @@ export const PDFIngestionModal: React.FC<PDFIngestionModalProps> = ({
               disabled={!selectedFile || isProcessingPipeline}
               className={`text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 ${
                 !selectedFile || isProcessingPipeline
-                  ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-60'
+                  ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 border border-slate-300 dark:border-slate-700 cursor-not-allowed opacity-60'
                   : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer shadow-emerald-950/50 active:scale-95'
               }`}
             >

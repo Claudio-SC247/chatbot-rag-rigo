@@ -10,28 +10,28 @@ type Topic = {
 
 const TOPICS: Topic[] = [
   {
-    label: 'Cerámica de Chulucanas',
-    matches: ['cerámica', 'chulucanas', 'alfarería', 'simbilá'],
-    ids: ['DOC-2801', 'DOC-4011'],
-    response: (count) => `He localizado ${count} documento(s) sobre cerámica de Chulucanas. La técnica principal descrita es el paleteado y el ahumado reductor con hojas de mango. Selecciona una ficha para ver su ubicación en el croquis 2D.`
+    label: 'Talleres y Plástica (Pintura)',
+    matches: ['pintura', 'paisaje', 'técnicas mixtas', 'tecnicas mixtas', 'taller', 'plástica', 'plastica', 'color', 'dibujo', 'parramón', 'parramon'],
+    ids: ['750.01', '750.02', '750.03', '750.04'],
+    response: (count) => `He localizado ${count} documento(s) del catálogo de Talleres y Plástica (códigos 750.xx). Selecciona una ficha para ver su ubicación física en el croquis 2D.`
   },
   {
-    label: 'Ignacio Merino y pintura piurana',
-    matches: ['ignacio merino', 'merino', 'pintura', 'óleos', 'oleos'],
-    ids: ['DOC-1042', 'DOC-2204'],
-    response: (count) => `Encontré ${count} documento(s) para tu consulta sobre Ignacio Merino. La colección está referenciada en el Pasillo 2; abre una ficha para identificar el estante y visualizarlo en el croquis.`
+    label: 'Biografías de artistas',
+    matches: ['biografía', 'biografia', 'giotto', 'miguel angel', 'miguelángel', 'miguelangelo', 'rembrandt', 'leonardo', 'da vinci'],
+    ids: ['BIOG. 01', 'BIOG. 02', 'BIOG. 03', 'BIOG. 05'],
+    response: (count) => `Encontré ${count} biografía(s) en el catálogo (códigos BIOG. xx). Abre una ficha para identificar el estante y generar el código QR.`
   },
   {
-    label: 'Retablos e imaginería colonial',
-    matches: ['retablo', 'imaginería', 'imagineria', 'escultura', 'colonial', 'virreinal'],
-    ids: ['DOC-1502', 'DOC-3120'],
-    response: (count) => `He reunido ${count} documento(s) sobre retablos e imaginería colonial. La colección se consulta en el Pasillo 3; haz clic en cada resultado para abrir su ficha bibliográfica y ubicación.`
+    label: 'Tesis de estudiantes',
+    matches: ['tesis', 'identidad visual', 'salesiano', 'expresión corporal', 'expresion corporal', 'didáctica', 'didactica'],
+    ids: ['TESIS-01', 'TESIS-02', 'TESIS-03'],
+    response: (count) => `Se recuperaron ${count} tesis de estudiantes (códigos TESIS-xx) en el Archivo de Tesis. Consulta cada ficha para ver autor, año y disponibilidad.`
   },
   {
-    label: 'Historia regional y patrimonio',
-    matches: ['historia', 'regional', 'patrimonio', 'catacaos'],
-    ids: ['DOC-3120', 'DOC-4011'],
-    response: (count) => `Se encontraron ${count} documento(s) relacionados con historia regional y patrimonio piurano. Cada tarjeta incluye una síntesis y enlaza a su ficha de ubicación.`
+    label: 'Ignacio Merino y pintura',
+    matches: ['ignacio merino', 'merino', 'óleos', 'oleos'],
+    ids: ['750.01', '750.02', 'BIOG. 02'],
+    response: (count) => `Encontré ${count} documento(s) relacionados con pintura y maestros del arte. Revisa las fichas del catálogo físico para ubicarlos en sala.`
   }
 ];
 
@@ -67,7 +67,7 @@ export const getDemoResponse = (query: string, filters: SearchFilters): DemoResp
     topic: topic?.label || 'Catálogo general de arte y patrimonio',
     answer: topic
       ? topic.response(books.length)
-      : `He localizado ${books.length} documento(s) del catálogo de demostración. Selecciona una ficha para revisar el resumen y la ubicación física en el croquis 2D.`,
+      : `He localizado ${books.length} documento(s) del catálogo físico (códigos 750.xx / BIOG. xx / TESIS-xx). Selecciona una ficha para revisar el resumen y la ubicación.`,
     books
   };
 };

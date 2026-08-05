@@ -3,25 +3,30 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export type BookCategory = 
+export type BookCategory =
   | 'Todas'
-  | 'Pintura Piurana' 
-  | 'Artesanías y Folclore' 
-  | 'Escultura' 
-  | 'Historia Regional' 
+  | 'Talleres y Plástica'
+  | 'Biografías'
+  | 'Tesis'
+  | 'Pintura Piurana'
+  | 'Artesanías y Folclore'
+  | 'Escultura'
+  | 'Historia Regional'
   | 'Cerámica';
 
 export interface LocationInfo {
-  pasillo: number; // 1, 2, or 3
-  estante: string; // e.g. "Estante A", "Estante B", "Estante 1", "Estante 2"
+  pasillo: number; // 1, 2, or 3 (0 = Archivo / fuera de pasillos)
+  estante: string; // e.g. "Estante A", "Estante B", "Archivo de Tesis"
   section?: string;
   tagCode: string; // e.g. "P2-EB"
+  /** Texto de ubicación legible para inventario (ej. "Pasillo 1 - Estante 2") */
+  display?: string;
 }
 
 export type BookStatus = 'available' | 'in_use' | 'reserved';
 
 export interface BookDoc {
-  id: string;
+  id: string; // Código de catálogo: 750.01 | BIOG. 01 | TESIS-01
   title: string;
   author: string;
   category: BookCategory;
@@ -32,6 +37,8 @@ export interface BookDoc {
   matchScore?: string;
   status: BookStatus;
   returnTime?: string;
+  /** Cantidad de ejemplares, formato institucional (ej. "01") */
+  quantity?: string;
 }
 
 export interface SearchFilters {
@@ -50,4 +57,15 @@ export interface ChatMessage {
   excerpt?: string;
   highlightedPasillo?: number;
   highlightedEstante?: string;
+}
+
+/** Registro de inventario para el panel de administración */
+export interface InventoryItem {
+  code: string;
+  title: string;
+  author: string;
+  year: number;
+  location: string;
+  quantity: string;
+  availability: 'available' | 'loan';
 }

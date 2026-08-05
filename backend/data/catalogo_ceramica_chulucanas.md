@@ -1,22 +1,21 @@
 ---
-id: DOC-2801
-title: Técnicas alfareras tradicionales del Bajo Piura
-author: Prof. Mario Nunura / Instituto de Folclore
-category: Cerámica
-year: 2005
-pasillo: 1
+id: BIOG. 01
+title: Forma y Color. Giotto los Frescos de Asís
+author: Sadea Ed.
+category: Biografías
+year: 1975
+pasillo: 2
 estante: Estante A
-section: Artesanías y Folclore
-tag_code: P1-EA
-page: 12
-status: in_use
-return_time: 15:30 hs
+section: Biografías de Artistas
+tag_code: P2-EA
+page: 15
+status: available
 ---
 
-# Técnicas alfareras tradicionales del Bajo Piura
+# Forma y Color. Giotto los Frescos de Asís
 
-Este registro es un fixture de catálogo para la demostración local de RIGO. Describe un volumen de consulta sobre la tradición alfarera de Chulucanas y Simbilá.
+Este registro pertenece al catálogo de Biografías (código BIOG. 01) de la Universidad Nacional de Arte "Ignacio Merino" - Piura.
 
-El capítulo 2 documenta el paleteado, procedimiento que moldea las piezas mediante una paleta de madera y una piedra de apoyo. El acabado tradicional incorpora el ahumado reductor con hojas de mango, que deja una superficie oscura y brillante característica de la cerámica de Chulucanas.
+El texto analiza forma, color y narrativa pictórica en los frescos de Giotto en Asís, orientado a consultas de historia del arte y biografía de maestros.
 
-El ejemplar se ubica en Pasillo 1, Estante A, sección Artesanías y Folclore, código P1-EA. Su estado de demostración es «en uso» y se consigna devolución estimada a las 15:30 hs. Para una consulta sobre la técnica o la ubicación física, esta es la fuente principal del catálogo de prueba.
+El ejemplar se ubica en Pasillo 2, Estante A. Para consultas sobre Giotto, frescos o biografías de artistas, cite este documento como BIOG. 01.

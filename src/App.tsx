@@ -20,6 +20,8 @@ import { LibraryMap2D } from './components/LibraryMap2D';
 import { PDFIngestionModal } from './components/PDFIngestionModal';
 import { BookStatusBadge } from './components/BookStatusBadge';
 import { ThemeToggle } from './components/ThemeToggle';
+import { MessageFeedback } from './components/MessageFeedback';
+import { InventoryCatalog } from './components/InventoryCatalog';
 
 const API_BASE_URL = (import.meta.env.VITE_RIGO_API_URL || '/api').replace(/\/$/, '');
 
@@ -72,18 +74,19 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'kiosk' | 'admin'>('kiosk');
 
   // Admin Login Modal State
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(true); // Open by default for preview
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
   const [username, setUsername] = useState<string>('admin');
   const [password, setPassword] = useState<string>('••••••••');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
 
   // Admin Dashboard State
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'pdfs' | 'insights' | 'hardware'>('dashboard');
+  type AdminTab = 'dashboard' | 'pdfs' | 'insights' | 'hardware' | 'inventario';
+  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [activeModal, setActiveModal] = useState<null | 'rag-insights' | 'pdf-management' | 'cuda-monitor' | 'kiosks-status'>(null);
 
   // RAG Insights State
-  const [searchQuery, setSearchQuery] = useState('¿Dónde está la cerámica de Chulucanas?');
+  const [searchQuery, setSearchQuery] = useState('¿Dónde está el Tratado de la Pintura y del Paisaje?');
   const [selectedChunkId, setSelectedChunkId] = useState<number>(1042);
   const [isSearching, setIsSearching] = useState(false);
 
@@ -279,7 +282,7 @@ export default function App() {
   };
 
   // Tab click for Admin
-  const handleTabClick = (tab: 'dashboard' | 'pdfs' | 'insights' | 'hardware') => {
+  const handleTabClick = (tab: AdminTab) => {
     setActiveTab(tab);
     if (tab === 'insights') {
       setActiveModal('rag-insights');
@@ -291,6 +294,12 @@ export default function App() {
       setActiveModal(null);
     }
   };
+
+  const formatBookLocation = (book: BookDoc) =>
+    book.location.display ||
+    (book.location.pasillo > 0
+      ? `Pasillo ${book.location.pasillo}, ${book.location.estante}`
+      : book.location.estante);
 
   const runVectorSearch = () => {
     setIsSearching(true);
@@ -307,9 +316,11 @@ export default function App() {
       {/* ========================================================================= */}
       <header className="bg-[#002147] text-white px-6 sm:px-8 py-3.5 flex flex-col sm:flex-row justify-between items-center border-b-4 border-[#B02A3E] gap-4 z-30 shadow-xl">
         <div className="flex items-center gap-4 w-full sm:w-auto">
-          <div className="w-11 h-11 bg-white rounded-full flex items-center justify-center text-[#002147] font-bold text-lg shrink-0 shadow-md border-2 border-slate-200">
-            UNA
-          </div>
+          <img
+            src="/logo-una-piura.png"
+            alt="Universidad Nacional de Arte Ignacio Merino"
+            className="w-11 h-11 rounded-full object-cover shrink-0 shadow-md border-2 border-white/80 bg-white"
+          />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight">
@@ -494,14 +505,14 @@ export default function App() {
                                 <div>
                                   <div className="flex items-start justify-between gap-1 mb-1">
                                     <span className="font-bold text-slate-900 dark:text-slate-100 text-xs line-clamp-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">{src.title}</span>
-                                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono shrink-0 font-semibold">Pág {src.page}</span>
+                                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono shrink-0 font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">{src.id}</span>
                                   </div>
                                   <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium mb-1.5">{src.author}</p>
                                   
                                   <div className="flex flex-wrap items-center gap-1.5 mb-1">
                                     <div className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                                       <MapPin className="w-3 h-3 text-rose-500 dark:text-rose-400 shrink-0" />
-                                      <span>Pasillo {src.location.pasillo}, {src.location.estante}</span>
+                                      <span>{formatBookLocation(src)}</span>
                                     </div>
                                     <BookStatusBadge status={src.status} returnTime={src.returnTime} size="sm" />
                                   </div>
@@ -536,6 +547,8 @@ export default function App() {
                         </div>
                       )}
 
+                      {msg.sender === 'rigo' && <MessageFeedback />}
+
                       <span className="text-[10px] text-slate-500 block px-1">
                         {msg.time}
                       </span>
@@ -551,22 +564,22 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-1.5 mb-3 text-[11px]">
                   <span className="text-slate-500 font-medium">Sugerencias:</span>
                   <button 
-                    onClick={() => handleQuickPrompt('¿Dónde está la cerámica de Chulucanas?')}
+                    onClick={() => handleQuickPrompt('Tratado de la pintura y del paisaje')}
                     className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-800 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                   >
-                    Cerámica Chulucanas
+                    Talleres 750.xx
                   </button>
                   <button 
-                    onClick={() => handleQuickPrompt('Obras del pintor Ignacio Merino')}
+                    onClick={() => handleQuickPrompt('Biografía de Giotto y Miguel Angel')}
                     className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-800 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                   >
-                    Ignacio Merino
+                    Biografías BIOG.
                   </button>
                   <button 
-                    onClick={() => handleQuickPrompt('Retablos e imaginería colonial')}
+                    onClick={() => handleQuickPrompt('Tesis de identidad visual Salesiano')}
                     className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-800 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                   >
-                    Escultura Colonial
+                    Tesis estudiantes
                   </button>
                 </div>
 
@@ -710,12 +723,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Hardware Privilege Notice */}
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
-                <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
-                <span>Modo seguro habilitado para servidor local GTX 1650 (Piura LAN).</span>
-              </div>
-
               {/* Login Button */}
               <div className="pt-2 flex flex-col gap-2">
                 <button 
@@ -736,7 +743,7 @@ export default function App() {
                   type="button"
                   id="btn-cancel-admin-login"
                   onClick={() => setIsLoginModalOpen(false)}
-                  className="w-full text-xs font-bold text-slate-400 hover:text-slate-200 py-2 transition-colors cursor-pointer text-center"
+                  className="w-full text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 py-2 transition-colors cursor-pointer text-center"
                 >
                   Cancelar y continuar como estudiante
                 </button>
@@ -745,7 +752,7 @@ export default function App() {
             </form>
 
             {/* Modal Footer Info */}
-            <div className="bg-slate-950 px-6 py-2.5 border-t border-slate-800 text-center text-[10px] text-slate-500 font-medium">
+            <div className="bg-slate-50 dark:bg-slate-950 px-6 py-2.5 border-t border-slate-200 dark:border-slate-800 text-center text-[10px] text-slate-500 font-medium">
               UNA Piura • Servidor RAG Local 192.168.1.50
             </div>
 
@@ -768,6 +775,15 @@ export default function App() {
               }`}
             >
               Dashboard General
+            </button>
+            <button 
+              onClick={() => handleTabClick('inventario')}
+              className={`py-3 px-1 border-b-2 font-semibold text-sm shrink-0 whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5 ${
+                activeTab === 'inventario' ? 'border-[#B02A3E] text-[#B02A3E] dark:text-white' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <BookOpen size={15} />
+              <span>Inventario de Libros y Tesis</span>
             </button>
             <button 
               onClick={() => handleTabClick('pdfs')}
@@ -798,17 +814,19 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Main Content Grid */}
+          {activeTab === 'inventario' ? (
+            <InventoryCatalog />
+          ) : (
           <main className="flex-1 p-6 grid grid-cols-1 md:grid-cols-12 md:grid-rows-6 gap-4 overflow-y-auto">
             
             {/* Hardware Telemetry */}
             <div 
               onClick={() => setActiveModal('cuda-monitor')}
-              className="md:col-span-3 md:row-span-2 bg-slate-950 rounded-2xl shadow-lg border border-slate-800 p-5 flex flex-col justify-between min-h-[180px] hover:border-slate-700 transition-all cursor-pointer group"
+              className="md:col-span-3 md:row-span-2 bg-white dark:bg-slate-950 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between min-h-[180px] hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer group"
             >
               <div className="flex justify-between items-start mb-6">
                 <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider group-hover:text-emerald-400 transition-colors">Hardware Telemetry</h3>
-                <span className="text-[10px] bg-slate-900 px-2 py-0.5 rounded text-emerald-400 font-mono font-medium border border-slate-800">CUDA ACTIVE</span>
+                <span className="text-[10px] bg-emerald-50 dark:bg-slate-900 px-2 py-0.5 rounded text-emerald-700 dark:text-emerald-400 font-mono font-medium border border-emerald-200 dark:border-slate-800">CUDA ACTIVE</span>
               </div>
               <div className="space-y-4">
                 <div className="space-y-1.5">
@@ -816,25 +834,25 @@ export default function App() {
                     <span className="text-slate-400">GPU VRAM (GTX 1650)</span>
                     <span className="text-rose-400 font-bold">{vramUsage.toFixed(1)} / 4.0 GB</span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
                     <div className="h-full bg-rose-500 transition-all duration-300" style={{ width: `${(vramUsage / 4) * 100}%` }}></div>
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs font-medium">
                     <span className="text-slate-400">System RAM</span>
-                    <span className="font-bold text-slate-200">6.2 / 16 GB</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">6.2 / 16 GB</span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-500 w-[38%]"></div>
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs font-medium">
                     <span className="text-slate-400">CPU Load</span>
-                    <span className="font-bold text-slate-200">18%</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">18%</span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
                     <div className="h-full bg-slate-600 w-[18%]"></div>
                   </div>
                 </div>
@@ -855,23 +873,23 @@ export default function App() {
               </div>
             </div>
 
-            <div className="md:col-span-3 md:row-span-1 bg-slate-950 rounded-2xl shadow-lg border border-slate-800 p-5 flex items-center gap-5 hover:border-slate-700 transition-all">
+            <div className="md:col-span-3 md:row-span-1 bg-white dark:bg-slate-950 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-5 flex items-center gap-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
               <div className="w-12 h-12 shrink-0 bg-[#B02A3E]/20 rounded-xl flex items-center justify-center text-[#B02A3E]">
                 <Zap size={24} />
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wide">Respuesta Promedio</p>
-                <p className="text-3xl font-bold text-slate-100 mt-0.5">3.2s</p>
+                <p className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">3.2s</p>
               </div>
             </div>
 
             {/* Art Topics Chart */}
-            <div className="md:col-span-6 md:row-span-3 bg-slate-950 rounded-2xl shadow-lg border border-slate-800 p-6 flex flex-col">
+            <div className="md:col-span-6 md:row-span-3 bg-white dark:bg-slate-950 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 flex flex-col">
               <div className="flex justify-between items-center mb-8">
-                <h3 className="text-sm font-bold text-slate-100">Temas de Arte más Consultados</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Temas de Arte más Consultados</h3>
                 <button 
                   onClick={() => setActiveModal('rag-insights')}
-                  className="text-[10px] text-emerald-400 font-bold uppercase hover:text-emerald-300 transition-colors cursor-pointer flex items-center gap-1"
+                  className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <span>Ver Reporte Detallado</span>
                   <ChevronRight size={12} />
@@ -880,28 +898,28 @@ export default function App() {
               <div className="space-y-7 flex-1 flex flex-col justify-center">
                 <div className="space-y-2.5">
                   <div className="flex justify-between items-end">
-                    <span className="text-xs font-semibold text-slate-300">Pintura Piurana (Ignacio Merino)</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Talleres y Plástica (750.xx)</span>
                     <span className="text-xs font-bold text-emerald-400">40%</span>
                   </div>
-                  <div className="h-4 w-full bg-slate-900 rounded-md overflow-hidden flex border border-slate-800">
+                  <div className="h-4 w-full bg-slate-100 dark:bg-slate-900 rounded-md overflow-hidden flex border border-slate-200 dark:border-slate-800">
                     <div className="h-full bg-emerald-500" style={{ width: '40%' }}></div>
                   </div>
                 </div>
                 <div className="space-y-2.5">
                   <div className="flex justify-between items-end">
-                    <span className="text-xs font-semibold text-slate-300">Cerámica de Chulucanas</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Biografías (BIOG.)</span>
                     <span className="text-xs font-bold text-rose-400">35%</span>
                   </div>
-                  <div className="h-4 w-full bg-slate-900 rounded-md overflow-hidden flex border border-slate-800">
+                  <div className="h-4 w-full bg-slate-100 dark:bg-slate-900 rounded-md overflow-hidden flex border border-slate-200 dark:border-slate-800">
                     <div className="h-full bg-rose-500" style={{ width: '35%' }}></div>
                   </div>
                 </div>
                 <div className="space-y-2.5">
                   <div className="flex justify-between items-end">
-                    <span className="text-xs font-semibold text-slate-300">Técnicas de Escultura Colonial</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Tesis de Estudiantes (TESIS-xx)</span>
                     <span className="text-xs font-bold text-slate-400">25%</span>
                   </div>
-                  <div className="h-4 w-full bg-slate-900 rounded-md overflow-hidden flex border border-slate-800">
+                  <div className="h-4 w-full bg-slate-100 dark:bg-slate-900 rounded-md overflow-hidden flex border border-slate-200 dark:border-slate-800">
                     <div className="h-full bg-slate-600" style={{ width: '25%' }}></div>
                   </div>
                 </div>
@@ -911,12 +929,12 @@ export default function App() {
             {/* RAG / LLM Info */}
             <div 
               onClick={() => setActiveModal('pdf-management')}
-              className="md:col-span-3 md:row-span-2 bg-slate-950 border-2 border-dashed border-slate-800 rounded-2xl p-5 flex flex-col justify-center items-center text-center hover:bg-slate-900 hover:border-slate-700 transition-all cursor-pointer group min-h-[180px]"
+              className="md:col-span-3 md:row-span-2 bg-white dark:bg-slate-950 border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-center items-center text-center hover:bg-slate-50 dark:hover:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-700 transition-all cursor-pointer group min-h-[180px]"
             >
-              <div className="w-14 h-14 bg-slate-900 shadow-sm rounded-full flex items-center justify-center mb-4 text-emerald-400 group-hover:scale-110 transition-transform border border-slate-800">
+              <div className="w-14 h-14 bg-emerald-50 dark:bg-slate-900 shadow-sm rounded-full flex items-center justify-center mb-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform border border-emerald-200 dark:border-slate-800">
                 <FolderUp size={28} />
               </div>
-              <h4 className="text-xs font-bold text-slate-200">Ingesta de Conocimiento</h4>
+              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Ingesta de Conocimiento</h4>
               <p className="text-[10px] text-slate-400 mt-1.5 px-2 leading-relaxed">Arrastre nuevos libros PDF para indexar en ChromaDB</p>
               <button className="mt-5 bg-emerald-500 text-slate-950 text-[10px] px-5 py-2.5 rounded-xl font-bold uppercase hover:bg-emerald-400 transition-colors cursor-pointer shadow-md">
                 Subir Archivo
@@ -924,19 +942,19 @@ export default function App() {
             </div>
 
             {/* Recent Indexed Docs */}
-            <div className="md:col-span-6 md:row-span-3 bg-slate-950 rounded-2xl shadow-lg border border-slate-800 overflow-hidden flex flex-col min-h-[220px]">
-              <div className="bg-slate-900 px-5 py-3.5 border-b border-slate-800 flex justify-between items-center">
+            <div className="md:col-span-6 md:row-span-3 bg-white dark:bg-slate-950 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col min-h-[220px]">
+              <div className="bg-slate-50 dark:bg-slate-900 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Documentos Recientes en ChromaDB</span>
                 <button 
                   onClick={() => setActiveModal('pdf-management')}
-                  className="text-[10px] font-mono text-emerald-400 hover:underline font-bold"
+                  className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline font-bold"
                 >
                   45,210 Chunks
                 </button>
               </div>
               <div className="flex-1 overflow-auto">
                 <table className="w-full text-left min-w-[500px]">
-                  <thead className="bg-slate-900/60 text-[10px] font-bold text-slate-400 uppercase sticky top-0 border-b border-slate-800 z-10">
+                  <thead className="bg-slate-50 dark:bg-slate-900/60 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase sticky top-0 border-b border-slate-200 dark:border-slate-800 z-10">
                     <tr>
                       <th className="px-5 py-4">Título del Documento</th>
                       <th className="px-5 py-4">Págs</th>
@@ -944,33 +962,33 @@ export default function App() {
                       <th className="px-5 py-4">Ubicación</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
                     <tr 
                       onClick={() => { setSelectedChunkId(1042); setActiveModal('rag-insights'); }}
-                      className="text-xs hover:bg-slate-900 transition-colors cursor-pointer group"
+                      className="text-xs hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors cursor-pointer group"
                     >
-                      <td className="px-5 py-3.5 font-medium text-slate-200 group-hover:text-emerald-400">Monografía Merino - Vol I.pdf</td>
+                      <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">750.01 — Tratado de la Pintura y del Paisaje</td>
                       <td className="px-5 py-3.5 text-slate-400">182</td>
                       <td className="px-5 py-3.5"><span className="text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md text-[11px]">✅ Vectorizado</span></td>
-                      <td className="px-5 py-3.5 text-slate-400 font-mono text-[11px]">P2-EB</td>
+                      <td className="px-5 py-3.5 text-slate-400 font-mono text-[11px]">750.01</td>
                     </tr>
                     <tr 
                       onClick={() => { setSelectedChunkId(2801); setActiveModal('rag-insights'); }}
-                      className="text-xs hover:bg-slate-900 transition-colors cursor-pointer group"
+                      className="text-xs hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors cursor-pointer group"
                     >
-                      <td className="px-5 py-3.5 font-medium text-slate-200 group-hover:text-emerald-400">Técnicas Alfareras Piura.pdf</td>
+                      <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">BIOG. 01 — Forma y Color. Giotto</td>
                       <td className="px-5 py-3.5 text-slate-400">45</td>
                       <td className="px-5 py-3.5"><span className="text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md text-[11px]">✅ Vectorizado</span></td>
-                      <td className="px-5 py-3.5 text-slate-400 font-mono text-[11px]">P1-EA</td>
+                      <td className="px-5 py-3.5 text-slate-400 font-mono text-[11px]">BIOG. 01</td>
                     </tr>
                     <tr 
                       onClick={() => { setActiveModal('pdf-management'); }}
-                      className="text-xs hover:bg-slate-900 transition-colors cursor-pointer group"
+                      className="text-xs hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors cursor-pointer group"
                     >
-                      <td className="px-5 py-3.5 font-medium text-slate-200 group-hover:text-amber-400">Historia Visual del Arte Regional.pdf</td>
-                      <td className="px-5 py-3.5 text-slate-400">310</td>
+                      <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400">TESIS-01 — Identidad visual Salesiano</td>
+                      <td className="px-5 py-3.5 text-slate-400">98</td>
                       <td className="px-5 py-3.5"><span className="text-amber-400 font-semibold italic bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-md text-[11px]">⏳ Procesando OCR</span></td>
-                      <td className="px-5 py-3.5 text-slate-400 font-mono text-[11px]">P3-E2</td>
+                      <td className="px-5 py-3.5 text-slate-400 font-mono text-[11px]">TESIS-01</td>
                     </tr>
                   </tbody>
                 </table>
@@ -980,17 +998,17 @@ export default function App() {
             {/* LLM Configuration Summary */}
             <div 
               onClick={() => setActiveModal('cuda-monitor')}
-              className="md:col-span-3 md:row-span-2 bg-slate-950 rounded-2xl shadow-lg border border-slate-800 p-5 flex flex-col hover:border-slate-700 transition-all cursor-pointer group"
+              className="md:col-span-3 md:row-span-2 bg-white dark:bg-slate-950 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-5 flex flex-col hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer group"
             >
               <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-5 group-hover:text-emerald-400 transition-colors">LLM Engine Status</h3>
               <div className="flex-1 space-y-3.5 flex flex-col justify-center">
-                <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
                   <p className="text-[9px] text-slate-400 uppercase font-bold mb-1 tracking-wide">Modelo Activo</p>
-                  <p className="text-xs font-bold text-emerald-400">{activeModel}</p>
+                  <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{activeModel}</p>
                 </div>
-                <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
                   <p className="text-[9px] text-slate-400 uppercase font-bold mb-1 tracking-wide">Embedding Model</p>
-                  <p className="text-xs font-bold text-slate-200">nomic-embed-text (768d)</p>
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">nomic-embed-text (768d)</p>
                 </div>
                 <div className="flex justify-between items-center text-xs px-1.5 pt-1">
                   <span className="text-slate-400 font-medium">Temperatura</span>
@@ -998,7 +1016,7 @@ export default function App() {
                 </div>
                 <div className="flex justify-between items-center text-xs px-1.5 pb-1">
                   <span className="text-slate-400 font-medium">GPU Layers</span>
-                  <span className="font-bold text-slate-200">{gpuLayers}/28 (Full)</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{gpuLayers}/28 (Full)</span>
                 </div>
               </div>
             </div>
@@ -1006,26 +1024,27 @@ export default function App() {
             {/* Network Kiosks */}
             <div 
               onClick={() => setActiveModal('kiosks-status')}
-              className="md:col-span-3 md:row-span-1 bg-slate-950 rounded-2xl shadow-lg border border-slate-800 p-5 flex items-center justify-between hover:border-slate-700 transition-all cursor-pointer group"
+              className="md:col-span-3 md:row-span-1 bg-white dark:bg-slate-950 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer group"
             >
               <div>
                 <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wide group-hover:text-emerald-400 transition-colors">Terminales LAN</p>
-                <p className="text-xl font-bold text-slate-100 mt-0.5">3 Activas</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">3 Activas</p>
               </div>
               <div className="flex -space-x-3">
-                <div className="w-10 h-10 rounded-full bg-[#002147] border-2 border-slate-950 flex items-center justify-center text-[10px] text-white font-bold z-30 shadow-sm">K1</div>
-                <div className="w-10 h-10 rounded-full bg-[#B02A3E] border-2 border-slate-950 flex items-center justify-center text-[10px] text-white font-bold z-20 shadow-sm">K2</div>
-                <div className="w-10 h-10 rounded-full bg-slate-700 border-2 border-slate-950 flex items-center justify-center text-[10px] text-white font-bold z-10 shadow-sm">K3</div>
+                <div className="w-10 h-10 rounded-full bg-[#002147] border-2 border-white dark:border-slate-950 flex items-center justify-center text-[10px] text-white font-bold z-30 shadow-sm">K1</div>
+                <div className="w-10 h-10 rounded-full bg-[#B02A3E] border-2 border-white dark:border-slate-950 flex items-center justify-center text-[10px] text-white font-bold z-20 shadow-sm">K2</div>
+                <div className="w-10 h-10 rounded-full bg-slate-700 border-2 border-white dark:border-slate-950 flex items-center justify-center text-[10px] text-white font-bold z-10 shadow-sm">K3</div>
               </div>
             </div>
 
           </main>
+          )}
         </div>
       )}
 
       {/* Footer Status Bar for Admin */}
       {viewMode === 'admin' && (
-        <footer className="bg-slate-950 border-t border-slate-800 px-8 py-3 flex flex-col md:flex-row justify-between items-center text-[10px] text-slate-400 font-medium gap-3 shrink-0 z-20">
+        <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 px-8 py-3 flex flex-col md:flex-row justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 font-medium gap-3 shrink-0 z-20">
           <div className="flex flex-wrap justify-center gap-4 md:gap-8">
             <span className="flex items-center gap-2"><Server size={14} className="text-slate-500"/> IP Servidor: 192.168.1.50</span>
             <span className="flex items-center gap-2"><Database size={14} className="text-slate-500"/> DB: ChromaDB (Local)</span>
@@ -1033,7 +1052,7 @@ export default function App() {
           </div>
           <button 
             onClick={() => setActiveModal('kiosks-status')}
-            className="flex items-center gap-2 font-bold text-slate-300 uppercase tracking-wide hover:text-emerald-400 cursor-pointer transition-colors"
+            className="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition-colors"
           >
             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
             SINCRONIZADO CON BIBLIOTECA FÍSICA (TERMINALES LAN)
@@ -1046,7 +1065,7 @@ export default function App() {
       {/* ========================================================================= */}
       {activeModal === 'rag-insights' && viewMode === 'admin' && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn">
-          <div className="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
             
             <div className="bg-[#002147] text-white px-6 py-4 flex justify-between items-center border-b-2 border-[#B02A3E]">
               <div className="flex items-center gap-3">
@@ -1066,8 +1085,8 @@ export default function App() {
               </button>
             </div>
 
-            <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-950">
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-300 shadow-2xs">
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-50 dark:bg-slate-950">
+              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-800 dark:text-emerald-300 shadow-2xs">
                 <div className="flex items-center gap-2">
                   <ShieldCheck size={18} className="text-emerald-400 shrink-0" />
                   <span className="font-semibold">Hallucination Guardrail Active:</span>
@@ -1078,7 +1097,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl p-4 border border-slate-800 shadow-xs space-y-3">
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
                   Simulador de Consulta de Estudiante (Vector Query)
                 </label>
@@ -1090,7 +1109,7 @@ export default function App() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && runVectorSearch()}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-500 font-medium"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 font-medium"
                       placeholder="Ingrese consulta temática..."
                     />
                   </div>
@@ -1105,14 +1124,14 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-xs overflow-hidden">
-                <div className="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex justify-between items-center">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div className="bg-slate-50 dark:bg-slate-950 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
                   <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Top 3 ChromaDB Vector Chunks (Embedding: nomic-embed-text)</span>
                   <span className="text-[10px] text-slate-500 font-mono">Distance Threshold: &gt; 0.60</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
-                    <thead className="bg-slate-950 text-[10px] font-bold text-slate-400 uppercase border-b border-slate-800">
+                    <thead className="bg-slate-50 dark:bg-slate-950 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-800">
                       <tr>
                         <th className="px-4 py-3">Chunk ID</th>
                         <th className="px-4 py-3">Documento Fuente</th>
@@ -1122,22 +1141,22 @@ export default function App() {
                         <th className="px-4 py-3 text-right">Acción</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800 text-xs">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                       <tr 
                         onClick={() => setSelectedChunkId(1042)}
-                        className={`hover:bg-slate-800/80 transition-colors cursor-pointer ${selectedChunkId === 1042 ? 'bg-emerald-500/10 font-medium' : ''}`}
+                        className={`hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer ${selectedChunkId === 1042 ? 'bg-emerald-500/10 font-medium' : ''}`}
                       >
-                        <td className="px-4 py-3 font-mono text-slate-500">#1042</td>
-                        <td className="px-4 py-3 font-bold text-slate-200">Monografía Merino - Vol I.pdf</td>
-                        <td className="px-4 py-3 text-slate-400">45</td>
+                        <td className="px-4 py-3 font-mono text-slate-500">750.01</td>
+                        <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Tratado de la Pintura y del Paisaje</td>
+                        <td className="px-4 py-3 text-slate-400">12</td>
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold text-[11px]">
                             Score: 0.89 - High Match
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="bg-slate-950 text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold border border-slate-800">
-                            📍 Pasillo 2, Estante B
+                          <span className="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-800">
+                            📍 Pasillo 1 - Estante 2
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -1147,19 +1166,19 @@ export default function App() {
 
                       <tr 
                         onClick={() => setSelectedChunkId(2801)}
-                        className={`hover:bg-slate-800/80 transition-colors cursor-pointer ${selectedChunkId === 2801 ? 'bg-emerald-500/10 font-medium' : ''}`}
+                        className={`hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer ${selectedChunkId === 2801 ? 'bg-emerald-500/10 font-medium' : ''}`}
                       >
-                        <td className="px-4 py-3 font-mono text-slate-500">#2801</td>
-                        <td className="px-4 py-3 font-bold text-slate-200">Técnicas Alfareras Piura.pdf</td>
-                        <td className="px-4 py-3 text-slate-400">12</td>
+                        <td className="px-4 py-3 font-mono text-slate-500">BIOG. 01</td>
+                        <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Forma y Color. Giotto los Frescos de Asís</td>
+                        <td className="px-4 py-3 text-slate-400">15</td>
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center gap-1.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded font-bold text-[11px]">
                             Score: 0.76 - Moderate Match
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="bg-slate-950 text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold border border-slate-800">
-                            📍 Pasillo 1, Estante A
+                          <span className="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-800">
+                            📍 Pasillo 2 - Estante A
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -1169,19 +1188,19 @@ export default function App() {
 
                       <tr 
                         onClick={() => setSelectedChunkId(412)}
-                        className={`hover:bg-slate-800/80 transition-colors cursor-pointer ${selectedChunkId === 412 ? 'bg-emerald-500/10 font-medium' : ''}`}
+                        className={`hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer ${selectedChunkId === 412 ? 'bg-emerald-500/10 font-medium' : ''}`}
                       >
-                        <td className="px-4 py-3 font-mono text-slate-500">#0412</td>
-                        <td className="px-4 py-3 font-bold text-slate-200">Historia Visual del Arte Regional.pdf</td>
-                        <td className="px-4 py-3 text-slate-400">88</td>
+                        <td className="px-4 py-3 font-mono text-slate-500">TESIS-01</td>
+                        <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Rediseño de la identidad visual de la I.E. Salesiano</td>
+                        <td className="px-4 py-3 text-slate-400">1</td>
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded font-bold text-[11px]">
                             Score: 0.62 - Low Match
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="bg-slate-950 text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold border border-slate-800">
-                            📍 Pasillo 3, Estante 2
+                          <span className="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-800">
+                            📍 Archivo de Tesis
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -1193,38 +1212,38 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl border border-slate-800 p-5 shadow-sm space-y-3">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-800 pb-3 gap-2">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
                   <div className="flex items-center gap-2">
                     <FileText size={18} className="text-[#B02A3E]" />
-                    <span className="text-xs font-bold text-slate-100">
-                      {selectedChunkId === 1042 && "Monografía Merino - Pág 45 (Chunk #1042)"}
-                      {selectedChunkId === 2801 && "Técnicas Alfareras Piura - Pág 12 (Chunk #2801)"}
-                      {selectedChunkId === 412 && "Historia Visual del Arte Regional - Pág 88 (Chunk #0412)"}
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      {selectedChunkId === 1042 && "750.01 — Tratado de la Pintura y del Paisaje (Pág 12)"}
+                      {selectedChunkId === 2801 && "BIOG. 01 — Forma y Color. Giotto (Pág 15)"}
+                      {selectedChunkId === 412 && "TESIS-01 — Identidad visual Salesiano"}
                     </span>
                   </div>
                   <span className="bg-[#B02A3E]/20 text-[#B02A3E] text-xs font-bold px-3 py-1 rounded-full border border-[#B02A3E]/40 flex items-center gap-1.5">
                     <MapPin size={12} />
-                    {selectedChunkId === 1042 && "📍 Pasillo 2, Estante B"}
-                    {selectedChunkId === 2801 && "📍 Pasillo 1, Estante A"}
-                    {selectedChunkId === 412 && "📍 Pasillo 3, Estante 2"}
+                    {selectedChunkId === 1042 && "📍 Pasillo 1 - Estante 2"}
+                    {selectedChunkId === 2801 && "📍 Pasillo 2 - Estante A"}
+                    {selectedChunkId === 412 && "📍 Archivo de Tesis"}
                   </span>
                 </div>
 
-                <div className="bg-slate-950 rounded-lg p-4 font-mono text-xs text-slate-300 leading-relaxed border border-slate-800">
+                <div className="bg-slate-50 dark:bg-slate-950 rounded-lg p-4 font-mono text-xs text-slate-700 dark:text-slate-300 leading-relaxed border border-slate-200 dark:border-slate-800">
                   {selectedChunkId === 1042 && (
                     <p>
-                      "...La cerámica de Chulucanas se distingue universalmente por la técnica ancestral del paleteado y el ahumado con hoja de mango, cuyos orígenes se remontan a la cultura prehispánica Tallán. El maestro ceramista utiliza pigmentos minerales autóctonos de la provincia de Morropón, Piura..."
+                      "...Tratado clásico sobre composición, perspectiva y técnicas del paisaje. Referencia fundamental para talleres de pintura de la Universidad Nacional de Arte «Ignacio Merino» - Piura. Código de catálogo: 750.01..."
                     </p>
                   )}
                   {selectedChunkId === 2801 && (
                     <p>
-                      "...El procedimiento de doble cocción mediante humo reductivo logra el característico tono negro azabache de las piezas artesanales de Simbilá y Chulucanas. La producción es catalogada como Patrimonio Cultural de la Nación en el catálogo de artes tradicionales de Piura..."
+                      "...Análisis biográfico y visual de los frescos de Giotto en Asís, con énfasis en forma, color y narrativa pictórica. Código de catálogo: BIOG. 01 — sección Biografías de Artistas..."
                     </p>
                   )}
                   {selectedChunkId === 412 && (
                     <p>
-                      "...En la escultura religiosa piurana del siglo XVIII destacan los retablos barrocos en madera tallada con pan de oro. En la sección folclórica de la biblioteca se documentan las réplicas cerámicas de vasijas ceremoniales conservadas en el Museo Ignacio Merino..."
+                      "...Propuesta de rediseño de identidad visual institucional para la I.E. Salesiano, con manual de marca y aplicaciones gráficas. Tesis de estudiante: Gómez Siancas, Romina. Código: TESIS-01..."
                     </p>
                   )}
                 </div>
@@ -1237,7 +1256,7 @@ export default function App() {
 
             </div>
 
-            <div className="bg-slate-950 px-6 py-3 border-t border-slate-800 flex justify-end gap-3">
+            <div className="bg-slate-50 dark:bg-slate-950 px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3">
               <button 
                 onClick={() => { setActiveModal(null); setActiveTab('dashboard'); }}
                 className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-5 py-2 rounded-xl transition-colors cursor-pointer"
@@ -1267,7 +1286,7 @@ export default function App() {
       {/* ========================================================================= */}
       {activeModal === 'cuda-monitor' && viewMode === 'admin' && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn">
-          <div className="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             
             <div className="bg-[#002147] text-white px-6 py-4 flex justify-between items-center border-b-2 border-[#B02A3E]">
               <div className="flex items-center gap-3">
@@ -1287,39 +1306,39 @@ export default function App() {
               </button>
             </div>
 
-            <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-950">
-              <div className="bg-slate-900 rounded-xl p-5 border border-slate-800 shadow-xs space-y-3">
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-slate-50 dark:bg-slate-950">
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-200">NVIDIA GeForce GTX 1650</span>
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">NVIDIA GeForce GTX 1650</span>
                     <span className="bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded">CUDA v12.2 ACTIVE</span>
                   </div>
                   <span className="text-xs font-bold text-[#B02A3E] font-mono">{vramUsage.toFixed(1)} GB / 4.0 GB (77%)</span>
                 </div>
 
-                <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                <div className="w-full h-3 bg-slate-100 dark:bg-slate-950 rounded-full overflow-hidden border border-slate-200 dark:border-slate-800">
                   <div className="h-full bg-[#B02A3E] transition-all duration-300" style={{ width: `${(vramUsage / 4) * 100}%` }}></div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-2 text-center text-xs">
-                  <div className="bg-slate-950 p-2 rounded-xl border border-slate-800">
+                  <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 block font-bold">VRAM Libre</span>
-                    <span className="font-mono font-bold text-slate-200">0.9 GB</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200">0.9 GB</span>
                   </div>
-                  <div className="bg-slate-950 p-2 rounded-xl border border-slate-800">
+                  <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 block font-bold">Temperatura GPU</span>
-                    <span className="font-mono font-bold text-slate-200">58°C</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200">58°C</span>
                   </div>
-                  <div className="bg-slate-950 p-2 rounded-xl border border-slate-800">
+                  <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
                     <span className="text-[10px] text-slate-400 block font-bold">Power Draw</span>
-                    <span className="font-mono font-bold text-slate-200">42W / 75W</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200">42W / 75W</span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl p-5 border border-slate-800 shadow-xs space-y-4">
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">GPU Layer Offloading Control</h3>
+                  <h3 className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">GPU Layer Offloading Control</h3>
                   <span className="text-xs font-bold text-emerald-400 font-mono">{gpuLayers} / 28 Layers</span>
                 </div>
 
@@ -1343,14 +1362,14 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl p-5 border border-slate-800 shadow-xs space-y-3">
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
                 <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
                   Selector de Modelo LLM Local (GGUF Quantized)
                 </label>
                 <select 
                   value={activeModel}
                   onChange={(e) => setActiveModel(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="Qwen 2.5 (3B-Instruct GGUF Q4_K_M)">Qwen 2.5 (3B-Instruct GGUF Q4_K_M) — Recomendado (Bajo VRAM)</option>
                   <option value="Llama 3.2 (3B-Instruct Q4_K_S)">Llama 3.2 (3B-Instruct Q4_K_S) — Modo Alternativo</option>
@@ -1360,7 +1379,7 @@ export default function App() {
 
             </div>
 
-            <div className="bg-slate-950 px-6 py-3 border-t border-slate-800 flex justify-end">
+            <div className="bg-slate-50 dark:bg-slate-950 px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
               <button 
                 onClick={() => { setActiveModal(null); setActiveTab('dashboard'); }}
                 className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-5 py-2 rounded-xl transition-colors cursor-pointer"
@@ -1378,7 +1397,7 @@ export default function App() {
       {/* ========================================================================= */}
       {activeModal === 'kiosks-status' && viewMode === 'admin' && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fadeIn">
-          <div className="bg-slate-900 rounded-2xl shadow-2xl border border-slate-800 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             
             <div className="bg-[#002147] text-white px-6 py-4 flex justify-between items-center border-b-2 border-[#B02A3E]">
               <div className="flex items-center gap-3">
@@ -1398,59 +1417,59 @@ export default function App() {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-950">
+            <div className="p-6 space-y-4 overflow-y-auto flex-1 bg-slate-50 dark:bg-slate-950">
               
-              <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 space-y-3 shadow-2xs">
-                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-2xs">
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-full bg-[#002147] text-white font-bold text-xs flex items-center justify-center">K1</span>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-200">Terminal K1 — Mesa de Lectura 1</h4>
+                      <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Terminal K1 — Mesa de Lectura 1</h4>
                       <p className="text-[10px] text-slate-400 font-mono">IP: 192.168.1.51 • Latencia: 2ms</p>
                     </div>
                   </div>
                   <span className="bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded">En uso (Estudiante)</span>
                 </div>
-                <div className="text-xs text-slate-300 bg-slate-950 p-2.5 rounded-lg font-mono border border-slate-800">
-                  Última consulta: "¿Dónde está la cerámica de Chulucanas?" (hace 1 min)
+                <div className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg font-mono border border-slate-200 dark:border-slate-800">
+                  Última consulta: "¿Dónde está el Tratado de la Pintura?" (hace 1 min)
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 space-y-3 shadow-2xs">
-                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-2xs">
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-full bg-[#B02A3E] text-white font-bold text-xs flex items-center justify-center">K2</span>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-200">Terminal K2 — Mesa de Lectura 2</h4>
+                      <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Terminal K2 — Mesa de Lectura 2</h4>
                       <p className="text-[10px] text-slate-400 font-mono">IP: 192.168.1.52 • Latencia: 3ms</p>
                     </div>
                   </div>
                   <span className="bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded">En uso (Estudiante)</span>
                 </div>
-                <div className="text-xs text-slate-300 bg-slate-950 p-2.5 rounded-lg font-mono border border-slate-800">
+                <div className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg font-mono border border-slate-200 dark:border-slate-800">
                   Última consulta: "Obras del pintor Ignacio Merino" (hace 4 mins)
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 space-y-3 shadow-2xs">
-                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-2xs">
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-full bg-slate-700 text-white font-bold text-xs flex items-center justify-center">K3</span>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-200">Terminal K3 — Mesa de Consulta 3</h4>
+                      <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Terminal K3 — Mesa de Consulta 3</h4>
                       <p className="text-[10px] text-slate-400 font-mono">IP: 192.168.1.53 • Latencia: 1ms</p>
                     </div>
                   </div>
-                  <span className="bg-slate-800 text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded">Inactivo (En espera)</span>
+                  <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold px-2 py-0.5 rounded">Inactivo (En espera)</span>
                 </div>
-                <div className="text-xs text-slate-500 bg-slate-950 p-2.5 rounded-lg font-mono italic border border-slate-800">
+                <div className="text-xs text-slate-500 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg font-mono italic border border-slate-200 dark:border-slate-800">
                   Esperando entrada de usuario...
                 </div>
               </div>
 
             </div>
 
-            <div className="bg-slate-950 px-6 py-3 border-t border-slate-800 flex justify-end">
+            <div className="bg-slate-50 dark:bg-slate-950 px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
               <button 
                 onClick={() => { setActiveModal(null); setActiveTab('dashboard'); }}
                 className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-5 py-2 rounded-xl transition-colors cursor-pointer"

@@ -29,23 +29,28 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
     : book.rigoSummary;
 
   const tagCode = book.location.tagCode || `P${book.location.pasillo}-E${book.location.estante.replace(/[^a-zA-Z0-9]/g, '').slice(-1).toUpperCase()}`;
+  const locationLabel =
+    book.location.display ||
+    (book.location.pasillo > 0
+      ? `Pasillo ${book.location.pasillo}, ${book.location.estante}`
+      : book.location.estante);
   const croquisMarker = {
-    1: { left: '10%', top: '39%' },
-    2: { left: '43%', top: '10%' },
-    3: { left: '74%', top: '38%' }
+    1: { left: '6%', top: '42%' },
+    2: { left: '50%', top: '8%' },
+    3: { left: '90%', top: '42%' }
   }[book.location.pasillo] || { left: '50%', top: '50%' };
 
   // Exact template required for QR & Clipboard (Strict UTF-8 text)
   const encodedText = [
-    `RIGO — UNA PIURA | FICHA BIBLIOGRÁFICA`,
+    `Universidad Nacional de Arte "Ignacio Merino" - Piura`,
     `----------------------------------------`,
     `Título: ${book.title}`,
     `Autor: ${book.author}`,
     `Categoría: ${book.category}`,
     `Año: ${book.year}`,
-    `Ubicación: Pasillo ${book.location.pasillo}, ${book.location.estante} [${tagCode}]`,
-    `SÍNTESIS RIGO: ${cleanSummary}`,
-    `ID: ${book.id}`
+    `Ubicación: ${locationLabel} [${tagCode}]`,
+    `Código: ${book.id}`,
+    `SÍNTESIS RIGO: ${cleanSummary}`
   ].join('\n');
 
   const handleCopyCard = async () => {
@@ -172,7 +177,7 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
                 <div className="p-2.5 bg-rose-500/10 border border-rose-500/20 rounded-lg flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300">
                   <MapPin className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 animate-pulse" />
                   <div>
-                    <span className="font-bold">Ubicación Física:</span> Pasillo {book.location.pasillo}, {book.location.estante}
+                    <span className="font-bold">Ubicación Física:</span> {locationLabel}
                     {book.location.section && ` (${book.location.section})`}
                   </div>
                 </div>
@@ -210,9 +215,9 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-400 flex items-center gap-1.5">
-            <BookOpen className="w-4 h-4 text-emerald-400" />
+        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>Biblioteca Central UNA Piura • Sala de Lectura</span>
           </div>
 
@@ -223,7 +228,7 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all border ${
                 copied
                   ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                  : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
               }`}
             >
               {copied ? (
