@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { X, QrCode, Copy, Download, Check, MapPin, BookOpen, User, Calendar, FileText, Smartphone, Map } from 'lucide-react';
 import { BookDoc } from '../types';
 import { BookStatusBadge } from './BookStatusBadge';
@@ -18,6 +19,7 @@ interface QRModalProps {
 export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRigoSummary }) => {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   if (!isOpen || !book) return null;
 
@@ -46,9 +48,6 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
     `ID: ${book.id}`
   ].join('\n');
 
-  // QR Code URL with explicit charset-source=UTF-8 to prevent character corruption
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(encodedText)}&charset-source=UTF-8&color=002147&bgcolor=ffffff`;
-
   const handleCopyCard = async () => {
     try {
       await navigator.clipboard.writeText(encodedText);
@@ -59,22 +58,22 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
     }
   };
 
-  const handleDownloadQR = async () => {
+  const handleDownloadQR = () => {
     setDownloading(true);
     try {
-      const response = await fetch(qrImageUrl);
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
+      const canvas = qrCanvasRef.current;
+      if (!canvas) {
+        throw new Error('Canvas QR local no disponible');
+      }
+      const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
       a.href = url;
       a.download = `QR-Ficha-${book.id}-${book.title.replace(/[^a-zA-Z0-9]/g, '_')}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
     } catch (err) {
-      // Fallback: open link in new tab if direct download restricted
-      window.open(qrImageUrl, '_blank');
+      console.error('Error al descargar QR local:', err);
     } finally {
       setDownloading(false);
     }
@@ -118,20 +117,25 @@ export const QRModal: React.FC<QRModalProps> = ({ book, isOpen, onClose, lastRig
         <div className="p-6 overflow-y-auto space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             
-            {/* QR Code Column */}
+            {/* QR Code Column — 100% local (qrcode.react), sin APIs externas */}
             <div className="md:col-span-5 flex flex-col items-center justify-center p-5 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
               {/* Pure white background wrapper MUST be preserved for QR scanners */}
               <div className="relative group p-3 bg-white rounded-xl shadow-lg border-2 border-slate-300 mb-3">
-                <img
-                  src={qrImageUrl}
-                  alt={`Código QR para ${book.title}`}
-                  className="w-44 h-44 object-contain rounded bg-white"
-                  referrerPolicy="no-referrer"
+                <QRCodeCanvas
+                  ref={qrCanvasRef}
+                  value={encodedText}
+                  size={176}
+                  level="M"
+                  bgColor="#ffffff"
+                  fgColor="#002147"
+                  marginSize={1}
+                  title={`Código QR para ${book.title}`}
+                  className="rounded bg-white"
                 />
               </div>
               <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1 font-semibold">
                 <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Format: QR-Code ISO 18004</span>
+                <span>Format: QR-Code ISO 18004 · Local</span>
               </p>
               <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-500">
                 Compatible con la App de Biblioteca UNA Piura

@@ -210,6 +210,7 @@ export default function App() {
       };
       setChatMessages((prev) => [...prev, rigoReply]);
     } catch (error) {
+      console.warn('[RIGO MVP] Backend offline. Usando respuestas simuladas para demostración.');
       const demoResponse = getDemoResponse(currentPrompt, filters);
       const topBook = demoResponse.books[0];
       if (topBook) {
