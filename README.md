@@ -9,6 +9,8 @@ React (localhost:3000) → FastAPI (localhost:8000) → ChromaDB local
 
 No usa claves API, Gemini, OpenAI ni ningún servicio de IA en la nube. Las preguntas, embeddings, documentos y respuestas permanecen en el equipo.
 
+**Demo pública (solo interfaz):** [unaimp-rigo.vercel.app](https://unaimp-rigo.vercel.app/) aloja el frontend para revisión visual a distancia. Vercel no puede ejecutar el backend local (FastAPI + Ollama), por lo que el chat en esa URL responde con datos simulados, no con el motor RAG real. La demo funcional completa solo corre siguiendo los pasos de este README.
+
 ## Qué incluye la demo
 
 - `POST /chat` recibe la pregunta y los filtros opcionales del kiosco.
@@ -64,7 +66,7 @@ Si el comando `py -3.13` no existe, instala Python 3 desde <https://www.python.o
 ### Terminal 3 — frontend React
 
 ```powershell
-cd "C:\RUTA\A\Chatbot-Rigo\mvp"
+cd "C:\RUTA\A\Chatbot-Rigo"
 pnpm install
 pnpm run dev
 ```
@@ -112,7 +114,7 @@ backend/.venv/bin/python -m uvicorn app.main:app --app-dir backend --host 127.0.
 ### Terminal 3 — frontend React
 
 ```bash
-cd /RUTA/A/Chatbot-Rigo/mvp
+cd /RUTA/A/Chatbot-Rigo
 pnpm install
 pnpm run dev
 ```
@@ -140,4 +142,4 @@ Abre <http://localhost:3000>.
 - El corpus es pequeño y de demostración; RIGO no conoce los fondos reales que no estén indexados.
 - La disponibilidad de los ejemplares mostrados es una ficha de fixture, no un sistema de circulación en tiempo real.
 - La respuesta depende del modelo local: en CPU o durante la primera indexación puede tardar varios segundos. Para la demo, arranca los tres servicios y realiza una consulta de prueba antes de presentar.
-- El panel administrativo, QR y croquis se conservan como interfaz visual; la integración real implementada para esta entrega es el flujo de consulta del kiosco.
+- El panel administrativo, QR, croquis, catálogo de inventario (`InventoryCatalog`) y los botones de valoración 👍/👎 (`MessageFeedback`) se conservan como interfaz visual sin conexión a datos reales; la integración real implementada para esta entrega es el flujo de consulta del kiosco (`POST /chat`).
